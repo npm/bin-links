@@ -1,0 +1,15 @@
+exports[`posix 1`] = `
+"/path/bin"
+`;
+
+exports[`posix 2`] = `
+"/path/to/node_modules/.bin"
+`;
+
+exports[`win32 1`] = `
+"/path/to"
+`;
+
+exports[`win32 2`] = `
+"/path/to/node_modules/.bin"
+`;

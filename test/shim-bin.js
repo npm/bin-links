@@ -1,21 +1,34 @@
-const t = require('tap')
+const t = require('node:test')
+const assert = require('node:assert')
 const requireInject = require('require-inject')
 const fs = require('fs')
 const { statSync } = fs
 const path = require('path').win32
+const { testdir } = require('./fixtures/testdir.js')
+
+const assertShimsExecutable = (dir) => {
+  const shims = ['hello', 'hello.cmd', 'hello.ps1'].map(f => `${dir}/bin/${f}`)
+  for (const shim of shims) {
+    assert.strictEqual(statSync(shim).mode & 0o100, 0o100, 'exists and executable')
+  }
+}
+
+const fixture = {
+  pkg: {
+    'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
+  },
+  otherpkg: {
+    'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
+  },
+  notashim: 'definitely not',
+}
 
 t.test('basic shim bin', async t => {
-  const dir = t.testdir({
-    pkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
+  const dir = testdir(t, {
+    ...fixture,
     pk: {
       'hello.js': `#!/usr/bin/env node\r\nconsole.log('prefix collision')`,
     },
-    otherpkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    notashim: 'definitely not',
   })
   const shimBin = requireInject('../lib/shim-bin.js', { path })
   await shimBin({
@@ -24,22 +37,17 @@ t.test('basic shim bin', async t => {
     from: `../pkg/hello.js`,
     absFrom: `${dir}/pkg/hello.js`,
   })
-  {
-    const shims = ['hello', 'hello.cmd', 'hello.ps1'].map(f => `${dir}/bin/${f}`)
-    for (const shim of shims) {
-      t.equal(statSync(shim).mode & 0o100, 0o100, 'exists and executable')
-    }
-  }
+  assertShimsExecutable(dir)
   shimBin.resetSeen()
 
-  await t.rejects(shimBin({
+  await assert.rejects(shimBin({
     path: `${dir}/otherpkg`,
     to: `${dir}/bin/hello`,
     from: `../otherpkg/hello.js`,
     absFrom: `${dir}/otherpkg/hello.js`,
   }), { code: 'EEXIST' })
   shimBin.resetSeen()
-  await t.rejects(shimBin({
+  await assert.rejects(shimBin({
     path: `${dir}/otherpkg`,
     to: `${dir}/notashim`,
     from: `./otherpkg/hello.js`,
@@ -57,7 +65,7 @@ t.test('basic shim bin', async t => {
   statSync(`${dir}/notashim.cmd`)
   // prefix collision: "pk" should NOT be treated as owner of "pkg"'s shims
   shimBin.resetSeen()
-  await t.rejects(shimBin({
+  await assert.rejects(shimBin({
     path: `${dir}/pk`,
     to: `${dir}/bin/hello`,
     from: `../pk/hello.js`,
@@ -78,20 +86,12 @@ t.test('basic shim bin', async t => {
     from: `../pkg/missing.js`,
     absFrom: `${dir}/pkg/missing.js`,
   })
-  t.throws(() => statSync(`${dir}/bin/missing.cmd`))
+  assert.throws(() => statSync(`${dir}/bin/missing.cmd`))
   shimBin.resetSeen()
 })
 
 t.test('eperm on stat', async t => {
-  const dir = t.testdir({
-    pkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    otherpkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    notashim: 'definitely not',
-  })
+  const dir = testdir(t, fixture)
   const shimBin = requireInject('../lib/shim-bin.js', {
     path,
     'fs/promises': {
@@ -102,7 +102,7 @@ t.test('eperm on stat', async t => {
     },
   })
   shimBin.resetSeen()
-  await t.rejects(shimBin({
+  await assert.rejects(shimBin({
     path: `${dir}/pkg`,
     to: `${dir}/bin/hello`,
     from: `../pkg/hello.js`,
@@ -112,15 +112,7 @@ t.test('eperm on stat', async t => {
 })
 
 t.test('strange enoent from read-cmd-shim', async t => {
-  const dir = t.testdir({
-    pkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    otherpkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    notashim: 'definitely not',
-  })
+  const dir = testdir(t, fixture)
   const shimBin = requireInject('../lib/shim-bin.js', {
     path,
     'read-cmd-shim': () => Promise.reject(Object.assign(new Error('xyz'), {
@@ -144,12 +136,7 @@ t.test('strange enoent from read-cmd-shim', async t => {
     }),
   ])
 
-  {
-    const shims = ['hello', 'hello.cmd', 'hello.ps1'].map(f => `${dir}/bin/${f}`)
-    for (const shim of shims) {
-      t.equal(statSync(shim).mode & 0o100, 0o100, 'exists and executable')
-    }
-  }
+  assertShimsExecutable(dir)
   shimBin.resetSeen()
   await shimBin({
     path: `${dir}/pkg`,
@@ -161,15 +148,7 @@ t.test('strange enoent from read-cmd-shim', async t => {
 })
 
 t.test('unknown error from read-cmd-shim', async t => {
-  const dir = t.testdir({
-    pkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    otherpkg: {
-      'hello.js': `#!/usr/bin/env node\r\nconsole.log('hello')`,
-    },
-    notashim: 'definitely not',
-  })
+  const dir = testdir(t, fixture)
   const shimBin = requireInject('../lib/shim-bin.js', {
     path,
     'read-cmd-shim': () => Promise.reject(Object.assign(new Error('xyz'), {
@@ -183,14 +162,9 @@ t.test('unknown error from read-cmd-shim', async t => {
     from: `../pkg/hello.js`,
     absFrom: `${dir}/pkg/hello.js`,
   })
-  {
-    const shims = ['hello', 'hello.cmd', 'hello.ps1'].map(f => `${dir}/bin/${f}`)
-    for (const shim of shims) {
-      t.equal(statSync(shim).mode & 0o100, 0o100, 'exists and executable')
-    }
-  }
+  assertShimsExecutable(dir)
   shimBin.resetSeen()
-  await t.rejects(shimBin({
+  await assert.rejects(shimBin({
     path: `${dir}/pkg`,
     to: `${dir}/bin/hello`,
     from: `../pkg/hello.js`,

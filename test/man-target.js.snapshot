@@ -1,0 +1,15 @@
+exports[`posix 1`] = `
+"/path/share/man"
+`;
+
+exports[`posix 2`] = `
+null
+`;
+
+exports[`win32 1`] = `
+null
+`;
+
+exports[`win32 2`] = `
+null
+`;

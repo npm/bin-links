@@ -1,4 +1,6 @@
-const t = require('tap')
+const t = require('node:test')
+const assert = require('node:assert')
+const requireInject = require('require-inject')
 
 const both = {
   name: 'both',
@@ -18,15 +20,12 @@ const badman = {
   man: ['hello.txt'],
 }
 
-const requireInject = require('require-inject')
 for (const isWindows of [true, false]) {
-  t.test(isWindows ? 'win32' : 'posix', t => {
-    t.plan(2)
+  t.test(isWindows ? 'win32' : 'posix', async t => {
     for (const global of [true, false]) {
-      t.test(global ? 'global' : 'local', t => {
-        t.plan(2)
+      await t.test(global ? 'global' : 'local', async t => {
         for (const top of [true, false]) {
-          t.test(top ? 'top' : 'nested', t => {
+          await t.test(top ? 'top' : 'nested', async t => {
             const path = require('path')[isWindows ? 'win32' : 'posix']
             const prefix = isWindows ? (
               global ? (
@@ -51,24 +50,23 @@ for (const isWindows of [true, false]) {
               '../lib/is-windows.js': isWindows,
             })
 
-            t.plan(3)
             for (const pkg of [both, nobin, badman]) {
-              t.test(pkg.name, t => {
-                t.matchSnapshot(getPaths({
+              await t.test(pkg.name, t => {
+                // unscoped package
+                t.assert.snapshot(getPaths({
                   path: prefix + 'foo',
                   pkg,
                   global,
                   top,
-                }), 'unscoped package')
+                }))
 
-                t.matchSnapshot(getPaths({
+                // scoped package
+                t.assert.snapshot(getPaths({
                   path: prefix + '@foo/bar',
                   pkg,
                   global,
                   top,
-                }), 'scoped package')
-
-                t.end()
+                }))
               })
             }
           })
@@ -79,7 +77,7 @@ for (const isWindows of [true, false]) {
 }
 
 for (const isWindows of [true, false]) {
-  t.test(`${isWindows ? 'win32' : 'posix'} normalizes bin keys`, t => {
+  t.test(`${isWindows ? 'win32' : 'posix'} normalizes bin keys`, () => {
     const path = require('path')[isWindows ? 'win32' : 'posix']
     const getPaths = requireInject('../lib/get-paths.js', {
       path,
@@ -109,13 +107,12 @@ for (const isWindows of [true, false]) {
         ...(isWindows ? [`${bin}.cmd`, `${bin}.ps1`] : []),
       ])
 
-    t.strictSame(getPaths({
+    assert.deepStrictEqual(getPaths({
       path: packagePath,
       pkg,
       global: false,
       top: false,
     }), expected)
-    t.strictSame(pkg.bin, originalBin, 'does not mutate package metadata')
-    t.end()
+    assert.deepStrictEqual(pkg.bin, originalBin, 'does not mutate package metadata')
   })
 }

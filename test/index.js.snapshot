@@ -1,0 +1,415 @@
+exports[`posix > global > nested > force=false 1`] = `
+{
+  "path": "/usr/local/lib/node_modules/xyz/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > global > nested > force=false 2`] = `
+{
+  "path": "/usr/local/lib/node_modules/xyz/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > global > nested > force=true 1`] = `
+{
+  "path": "/usr/local/lib/node_modules/xyz/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > global > nested > force=true 2`] = `
+{
+  "path": "/usr/local/lib/node_modules/xyz/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > global > top > force=false 1`] = `
+{
+  "path": "/usr/local/lib/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": false
+}
+`;
+
+exports[`posix > global > top > force=false 2`] = `
+{
+  "path": "/usr/local/lib/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": false
+}
+`;
+
+exports[`posix > global > top > force=true 1`] = `
+{
+  "path": "/usr/local/lib/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": true
+}
+`;
+
+exports[`posix > global > top > force=true 2`] = `
+{
+  "path": "/usr/local/lib/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": true
+}
+`;
+
+exports[`posix > local > nested > force=false 1`] = `
+{
+  "path": "/path/to/project/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > local > nested > force=false 2`] = `
+{
+  "path": "/path/to/project/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > local > nested > force=true 1`] = `
+{
+  "path": "/path/to/project/node_modules/foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > local > nested > force=true 2`] = `
+{
+  "path": "/path/to/project/node_modules/@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`posix > local > top > force=false 1`] = `
+undefined
+`;
+
+exports[`posix > local > top > force=false 2`] = `
+undefined
+`;
+
+exports[`posix > local > top > force=true 1`] = `
+undefined
+`;
+
+exports[`posix > local > top > force=true 2`] = `
+undefined
+`;
+
+exports[`win32 > global > nested > force=false 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > global > nested > force=false 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > global > nested > force=true 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > global > nested > force=true 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > global > top > force=false 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": false
+}
+`;
+
+exports[`win32 > global > top > force=false 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": false
+}
+`;
+
+exports[`win32 > global > top > force=true 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": true
+}
+`;
+
+exports[`win32 > global > top > force=true 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": true,
+  "force": true
+}
+`;
+
+exports[`win32 > local > nested > force=false 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > local > nested > force=false 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > local > nested > force=true 1`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\foo",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > local > nested > force=true 2`] = `
+{
+  "path": "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\@foo/bar",
+  "pkg": {
+    "bin": {
+      "foo": "bar"
+    },
+    "man": [
+      "foo.1.gz"
+    ]
+  },
+  "top": false,
+  "force": true
+}
+`;
+
+exports[`win32 > local > top > force=false 1`] = `
+undefined
+`;
+
+exports[`win32 > local > top > force=false 2`] = `
+undefined
+`;
+
+exports[`win32 > local > top > force=true 1`] = `
+undefined
+`;
+
+exports[`win32 > local > top > force=true 2`] = `
+undefined
+`;
