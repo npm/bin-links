@@ -1,4 +1,4 @@
-const t = require('tap')
+const t = require('node:test')
 const requireInject = require('require-inject')
 
 for (const isWindows of [true, false]) {
@@ -8,15 +8,13 @@ for (const isWindows of [true, false]) {
       path: require('path')[isWindows ? 'win32' : 'posix'],
     })
 
-    t.matchSnapshot(manTarget({
+    t.assert.snapshot(manTarget({
       path: '/path/to/node_modules/foo',
       top: true,
-    }), 'top (and thus global)')
+    }))
 
-    t.matchSnapshot(manTarget({
+    t.assert.snapshot(manTarget({
       path: '/path/to/node_modules/foo',
-    }), 'not top')
-
-    t.end()
+    }))
   })
 }

@@ -1,4 +1,5 @@
-const t = require('tap')
+const t = require('node:test')
+const assert = require('node:assert')
 const requireInject = require('require-inject')
 
 const mockLinkBins = opt => Promise.resolve(opt)
@@ -13,16 +14,13 @@ const pkg = {
   man: ['foo.1.gz'],
 }
 for (const isWindows of [true, false]) {
-  t.test(isWindows ? 'win32' : 'posix', t => {
-    t.plan(2)
+  t.test(isWindows ? 'win32' : 'posix', async t => {
     for (const global of [true, false]) {
-      t.test(global ? 'global' : 'local', t => {
-        t.plan(2)
+      await t.test(global ? 'global' : 'local', async t => {
         for (const top of [true, false]) {
-          t.test(top ? 'top' : 'nested', t => {
-            t.plan(2)
+          await t.test(top ? 'top' : 'nested', async t => {
             for (const force of [true, false]) {
-              t.test(`force=${force}`, t => {
+              await t.test(`force=${force}`, async t => {
                 const path = require('path')[isWindows ? 'win32' : 'posix']
                 const prefix = isWindows ? (
                   global ? (
@@ -48,22 +46,23 @@ for (const isWindows of [true, false]) {
                   '../lib/link-bins.js': mockLinkBins,
                 })
 
-                return Promise.all([
-                  t.resolveMatchSnapshot(binLinks({
-                    path: prefix + 'foo',
-                    pkg,
-                    force,
-                    global,
-                    top,
-                  }), 'unscoped pkg'),
-                  t.resolveMatchSnapshot(binLinks({
-                    path: prefix + '@foo/bar',
-                    pkg,
-                    force,
-                    global,
-                    top,
-                  }), 'scoped pkg'),
-                ])
+                // unscoped pkg
+                t.assert.snapshot(await binLinks({
+                  path: prefix + 'foo',
+                  pkg,
+                  force,
+                  global,
+                  top,
+                }))
+
+                // scoped pkg
+                t.assert.snapshot(await binLinks({
+                  path: prefix + '@foo/bar',
+                  pkg,
+                  force,
+                  global,
+                  top,
+                }))
               })
             }
           })
@@ -73,15 +72,12 @@ for (const isWindows of [true, false]) {
   })
 }
 
-t.test('the resetSeen() method calls appropriate resets', t => {
+t.test('the resetSeen() method calls appropriate resets', () => {
+  const called = []
   const binLinks = requireInject('../', {
-    '../lib/shim-bin.js': { resetSeen: () => {
-      t.pass('shimBin.resetSeen() called')
-    } },
-    '../lib/link-gently.js': { resetSeen: () => {
-      t.pass('linkGently.resetSeen() called')
-    } },
+    '../lib/shim-bin.js': { resetSeen: () => called.push('shimBin') },
+    '../lib/link-gently.js': { resetSeen: () => called.push('linkGently') },
   })
-  t.plan(2)
   binLinks.resetSeen()
+  assert.deepStrictEqual(called, ['shimBin', 'linkGently'])
 })

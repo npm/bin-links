@@ -1,0 +1,233 @@
+exports[`posix > global > nested > badman 1`] = `
+[]
+`;
+
+exports[`posix > global > nested > badman 2`] = `
+[]
+`;
+
+exports[`posix > global > nested > both 1`] = `
+[
+  "/usr/local/lib/node_modules/xyz/node_modules/.bin/foo"
+]
+`;
+
+exports[`posix > global > nested > both 2`] = `
+[
+  "/usr/local/lib/node_modules/xyz/node_modules/.bin/foo"
+]
+`;
+
+exports[`posix > global > nested > nobin 1`] = `
+[]
+`;
+
+exports[`posix > global > nested > nobin 2`] = `
+[]
+`;
+
+exports[`posix > global > top > badman 1`] = `
+[]
+`;
+
+exports[`posix > global > top > badman 2`] = `
+[]
+`;
+
+exports[`posix > global > top > both 1`] = `
+[
+  "/usr/local/bin/foo",
+  "/usr/local/share/man/man1/foo.1.gz"
+]
+`;
+
+exports[`posix > global > top > both 2`] = `
+[
+  "/usr/local/bin/foo",
+  "/usr/local/share/man/man1/foo.1.gz"
+]
+`;
+
+exports[`posix > global > top > nobin 1`] = `
+[
+  "/usr/local/share/man/man1/foo.1.gz"
+]
+`;
+
+exports[`posix > global > top > nobin 2`] = `
+[
+  "/usr/local/share/man/man1/foo.1.gz"
+]
+`;
+
+exports[`posix > local > nested > badman 1`] = `
+[]
+`;
+
+exports[`posix > local > nested > badman 2`] = `
+[]
+`;
+
+exports[`posix > local > nested > both 1`] = `
+[
+  "/path/to/project/node_modules/.bin/foo"
+]
+`;
+
+exports[`posix > local > nested > both 2`] = `
+[
+  "/path/to/project/node_modules/.bin/foo"
+]
+`;
+
+exports[`posix > local > nested > nobin 1`] = `
+[]
+`;
+
+exports[`posix > local > nested > nobin 2`] = `
+[]
+`;
+
+exports[`posix > local > top > badman 1`] = `
+[]
+`;
+
+exports[`posix > local > top > badman 2`] = `
+[]
+`;
+
+exports[`posix > local > top > both 1`] = `
+[]
+`;
+
+exports[`posix > local > top > both 2`] = `
+[]
+`;
+
+exports[`posix > local > top > nobin 1`] = `
+[]
+`;
+
+exports[`posix > local > top > nobin 2`] = `
+[]
+`;
+
+exports[`win32 > global > nested > badman 1`] = `
+[]
+`;
+
+exports[`win32 > global > nested > badman 2`] = `
+[]
+`;
+
+exports[`win32 > global > nested > both 1`] = `
+[
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo",
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > global > nested > both 2`] = `
+[
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo",
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\prefix\\\\node_modules\\\\xyz\\\\node_modules\\\\.bin\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > global > nested > nobin 1`] = `
+[]
+`;
+
+exports[`win32 > global > nested > nobin 2`] = `
+[]
+`;
+
+exports[`win32 > global > top > badman 1`] = `
+[]
+`;
+
+exports[`win32 > global > top > badman 2`] = `
+[]
+`;
+
+exports[`win32 > global > top > both 1`] = `
+[
+  "c:\\\\path\\\\to\\\\prefix\\\\foo",
+  "c:\\\\path\\\\to\\\\prefix\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\prefix\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > global > top > both 2`] = `
+[
+  "c:\\\\path\\\\to\\\\prefix\\\\foo",
+  "c:\\\\path\\\\to\\\\prefix\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\prefix\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > global > top > nobin 1`] = `
+[]
+`;
+
+exports[`win32 > global > top > nobin 2`] = `
+[]
+`;
+
+exports[`win32 > local > nested > badman 1`] = `
+[]
+`;
+
+exports[`win32 > local > nested > badman 2`] = `
+[]
+`;
+
+exports[`win32 > local > nested > both 1`] = `
+[
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo",
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > local > nested > both 2`] = `
+[
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo",
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo.cmd",
+  "c:\\\\path\\\\to\\\\project\\\\node_modules\\\\.bin\\\\foo.ps1"
+]
+`;
+
+exports[`win32 > local > nested > nobin 1`] = `
+[]
+`;
+
+exports[`win32 > local > nested > nobin 2`] = `
+[]
+`;
+
+exports[`win32 > local > top > badman 1`] = `
+[]
+`;
+
+exports[`win32 > local > top > badman 2`] = `
+[]
+`;
+
+exports[`win32 > local > top > both 1`] = `
+[]
+`;
+
+exports[`win32 > local > top > both 2`] = `
+[]
+`;
+
+exports[`win32 > local > top > nobin 1`] = `
+[]
+`;
+
+exports[`win32 > local > top > nobin 2`] = `
+[]
+`;

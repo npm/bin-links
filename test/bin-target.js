@@ -1,5 +1,5 @@
+const t = require('node:test')
 const requireInject = require('require-inject')
-const t = require('tap')
 
 for (const isWindows of [true, false]) {
   t.test(isWindows ? 'win32' : 'posix', t => {
@@ -8,15 +8,13 @@ for (const isWindows of [true, false]) {
       '../lib/is-windows.js': isWindows,
       path,
     })
-    t.matchSnapshot(binTarget({
+    t.assert.snapshot(binTarget({
       path: '/path/to/node_modules/foo',
       top: true,
-    }), 'top (and thus global)')
+    }))
 
-    t.matchSnapshot(binTarget({
+    t.assert.snapshot(binTarget({
       path: '/path/to/node_modules/foo',
-    }), 'not top')
-
-    t.end()
+    }))
   })
 }

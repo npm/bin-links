@@ -1,11 +1,13 @@
-const t = require('tap')
+const t = require('node:test')
+const assert = require('node:assert')
 const linkGently = require('../lib/link-gently.js')
 const fs = require('fs')
 const fsp = require('fs/promises')
 const requireInject = require('require-inject')
+const { testdir, symlink } = require('./fixtures/testdir.js')
 
 t.test('make links gently', async t => {
-  const dir = t.testdir({
+  const dir = testdir(t, {
     pkg: {
       'hello.js': `#!/usr/bin/env node\nconsole.log('hello')`,
     },
@@ -15,7 +17,7 @@ t.test('make links gently', async t => {
     otherpkg: {
       'hello.js': `#!/usr/bin/env node\nconsole.log('other hello')`,
     },
-    existingLink: t.fixture('symlink', './pkg/hello.js'),
+    existingLink: symlink('./pkg/hello.js'),
     existingFile: 'hello',
   })
 
@@ -26,8 +28,8 @@ t.test('make links gently', async t => {
     from: `../pkg/hello.js`,
     absFrom: `${dir}/pkg/hello.js`,
   })
-  t.equal(linkResult, true)
-  t.equal(fs.readlinkSync(`${dir}/bin/hello`), '../pkg/hello.js')
+  assert.strictEqual(linkResult, true)
+  assert.strictEqual(fs.readlinkSync(`${dir}/bin/hello`), '../pkg/hello.js')
   linkGently.resetSeen()
 
   // call it again to test the 'SKIP' code path and ensure it returns false
@@ -37,9 +39,9 @@ t.test('make links gently', async t => {
     from: `../pkg/hello.js`,
     absFrom: `${dir}/pkg/hello.js`,
   })
-  t.equal(linkResult, false)
+  assert.strictEqual(linkResult, false)
   linkGently.resetSeen()
-  await t.rejects(linkGently({
+  await assert.rejects(linkGently({
     path: `${dir}/otherpkg`,
     to: `${dir}/bin/hello`,
     from: `../otherpkg/hello.js`,
@@ -53,10 +55,10 @@ t.test('make links gently', async t => {
     absFrom: `${dir}/otherpkg/hello.js`,
     force: true,
   })
-  t.equal(linkResult, true)
-  t.equal(fs.readlinkSync(`${dir}/bin/hello`), '../otherpkg/hello.js')
+  assert.strictEqual(linkResult, true)
+  assert.strictEqual(fs.readlinkSync(`${dir}/bin/hello`), '../otherpkg/hello.js')
 
-  await t.rejects(linkGently({
+  await assert.rejects(linkGently({
     path: `${dir}/pkg`,
     to: `${dir}/existingFile/notadir`,
     from: `../pkg/hello.js`,
@@ -64,7 +66,7 @@ t.test('make links gently', async t => {
   }), { code: 'ENOTDIR' })
 
   linkGently.resetSeen()
-  await t.rejects(linkGently({
+  await assert.rejects(linkGently({
     path: `${dir}/pkg`,
     to: `${dir}/existingFile`,
     from: `./pkg/hello.js`,
@@ -78,7 +80,7 @@ t.test('make links gently', async t => {
     absFrom: `${dir}/pkg/hello.js`,
     force: true,
   })
-  t.equal(fs.readlinkSync(`${dir}/existingFile`), './pkg/hello.js')
+  assert.strictEqual(fs.readlinkSync(`${dir}/existingFile`), './pkg/hello.js')
   linkGently.resetSeen()
 
   await linkGently({
@@ -87,7 +89,7 @@ t.test('make links gently', async t => {
     from: `../pkg/missing.js`,
     absFrom: `${dir}/pkg/missing.js`,
   })
-  t.throws(() => fs.readlinkSync(`${dir}/bin/missing`), { code: 'ENOENT' })
+  assert.throws(() => fs.readlinkSync(`${dir}/bin/missing`), { code: 'ENOENT' })
   linkGently.resetSeen()
 
   // prefix collision: "pk" should NOT clobber a symlink owned by "pkg"
@@ -97,20 +99,21 @@ t.test('make links gently', async t => {
     from: `../pkg/hello.js`,
     absFrom: `${dir}/pkg/hello.js`,
   })
-  t.equal(linkResult, true, 'legitimate link created')
+  assert.strictEqual(linkResult, true, 'legitimate link created')
   linkGently.resetSeen()
-  await t.rejects(linkGently({
+  await assert.rejects(linkGently({
     path: `${dir}/pk`,
     to: `${dir}/bin/collide`,
     from: `../pk/hello.js`,
     absFrom: `${dir}/pk/hello.js`,
   }), { code: 'EEXIST' }, 'rejects prefix-colliding package name')
-  t.equal(fs.readlinkSync(`${dir}/bin/collide`), '../pkg/hello.js', 'original symlink preserved')
+  assert.strictEqual(fs.readlinkSync(`${dir}/bin/collide`), '../pkg/hello.js',
+    'original symlink preserved')
   linkGently.resetSeen()
 })
 
 t.test('handles link errors', async t => {
-  const dir = t.testdir({
+  const dir = testdir(t, {
     pkg: {
       'hello.js': `#!/usr/bin/env node\nconsole.log('hello')`,
     },
@@ -143,7 +146,7 @@ t.test('handles link errors', async t => {
     absFrom: `${dir}/pkg/hello.js`,
   })
 
-  await t.rejects(mockedLinkGently({
+  await assert.rejects(mockedLinkGently({
     path: `${dir}/pkg`,
     to: `${dir}/bin/eperm`,
     from: `../pkg/hello.js`,
@@ -151,26 +154,75 @@ t.test('handles link errors', async t => {
   }), { code: 'EPERM' })
 })
 
-t.test('racey race', async t => {
-  const fsMock = {
-    ...fs,
-    symlink: (path, dest, type, cb) => {
-      // throw a lag on it to ensure that one of them doesn't finish
-      // before the other even starts.
-      setTimeout(() => fs.symlink(path, dest, type, cb), 200)
+t.test('retries symlink after it fails when clobbering', async t => {
+  const dir = testdir(t, {
+    pkg: {
+      'hello.js': `#!/usr/bin/env node\nconsole.log('hello')`,
+      'other.js': `#!/usr/bin/env node\nconsole.log('other')`,
+    },
+    bin: {
+      ours: symlink('../pkg/other.js'),
+    },
+  })
+  // simulate something else creating the link between our rm() and symlink()
+  let failures = 0
+  const fspMock = {
+    ...fsp,
+    symlink: (...args) => {
+      if (failures++ === 0) {
+        return Promise.reject(Object.assign(new Error('EEXIST'), { code: 'EEXIST' }))
+      }
+      return fsp.symlink(...args)
     },
   }
   const mockedLinkGently = requireInject('../lib/link-gently.js', {
-    fs: fsMock,
+    'fs/promises': fspMock,
   })
-  const dir = t.testdir({
+
+  await t.test('existing link owned by the package', async () => {
+    failures = 0
+    assert.strictEqual(await mockedLinkGently({
+      path: `${dir}/pkg`,
+      to: `${dir}/bin/ours`,
+      from: '../pkg/hello.js',
+      absFrom: `${dir}/pkg/hello.js`,
+    }), true)
+    assert.strictEqual(fs.readlinkSync(`${dir}/bin/ours`), '../pkg/hello.js')
+  })
+
+  await t.test('forced', async () => {
+    failures = 0
+    assert.strictEqual(await mockedLinkGently({
+      path: `${dir}/pkg`,
+      to: `${dir}/bin/forced`,
+      from: '../pkg/hello.js',
+      absFrom: `${dir}/pkg/hello.js`,
+      force: true,
+    }), true)
+    assert.strictEqual(fs.readlinkSync(`${dir}/bin/forced`), '../pkg/hello.js')
+  })
+
+  await t.test('not forced and not ours', async () => {
+    failures = 0
+    await assert.rejects(mockedLinkGently({
+      path: `${dir}/pkg`,
+      to: `${dir}/bin/new`,
+      from: '../pkg/hello.js',
+      absFrom: `${dir}/pkg/hello.js`,
+    }), { code: 'EEXIST' })
+  })
+})
+
+t.test('racey race', async t => {
+  const mockedLinkGently = requireInject('../lib/link-gently.js')
+  const dir = testdir(t, {
     pkg: {
       'hello.js': `#!/usr/bin/env node\nconsole.log('hello')`,
     },
     otherpkg: {
       'hello.js': `#!/usr/bin/env node\nconsole.log('other hello')`,
     },
-    existingLink: t.fixture('symlink', './pkg/hello.js'),
+    existingLink: symlink('./pkg/hello.js'),
     existingFile: 'hello',
   })
   const multipleLinked = await Promise.all([
@@ -190,8 +242,9 @@ t.test('racey race', async t => {
     }),
     new Promise((res) => fs.symlink(__filename, `${dir}/racecar`, 'file', res)),
   ])
-  t.ok(multipleLinked[0] || multipleLinked[1], 'should link one path succesfully')
-  t.notSame(multipleLinked[0], multipleLinked[1], 'should fail to link the other path')
+  assert.ok(multipleLinked[0] || multipleLinked[1], 'should link one path succesfully')
+  assert.notDeepStrictEqual(multipleLinked[0], multipleLinked[1],
+    'should fail to link the other path')
   const target = fs.readlinkSync(`${dir}/racecar`)
-  t.match(target, /^\.\/(other)?pkg\/hello\.js$/, 'should link to one of them')
+  assert.match(target, /^\.\/(other)?pkg\/hello\.js$/, 'should link to one of them')
 })

@@ -1,18 +1,20 @@
-const t = require('tap')
+const t = require('node:test')
+const assert = require('node:assert')
 const requireInject = require('require-inject')
+const { testdir, symlink } = require('./fixtures/testdir.js')
 
-t.test('always ok when forced ', async t => {
+t.test('always ok when forced ', async () => {
   const checkBin = requireInject('../lib/check-bin.js')
-  t.resolves(checkBin({ force: true }), 'ok when forced')
-  t.resolves(checkBin({ global: false }), 'ok when local')
-  t.resolves(checkBin({ global: true, top: false }), 'ok when not top')
+  await assert.doesNotReject(checkBin({ force: true }), 'ok when forced')
+  await assert.doesNotReject(checkBin({ global: false }), 'ok when local')
+  await assert.doesNotReject(checkBin({ global: true, top: false }), 'ok when not top')
 })
 
 t.test('windows', async t => {
   const checkBin = requireInject('../lib/check-bin.js', {
     '../lib/is-windows.js': true,
   })
-  const dir = t.testdir({
+  const dir = testdir(t, {
     foo: `#!/bin/sh
 basedir=$(dirname "$(echo "$0" | sed -e 's,\\,/,g')")
 
@@ -49,35 +51,35 @@ exit $LASTEXITCODE
     dir: {},
   })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'foo',
     global: true,
     top: true,
     path: `${dir}/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'notashim',
     global: true,
     top: true,
     path: `${dir}/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'dir',
     global: true,
     top: true,
     path: `${dir}/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.resolves(checkBin({
+  await assert.doesNotReject(checkBin({
     bin: 'foo',
     global: true,
     top: true,
     path: `${dir}/node_modules/foo`,
   }))
 
-  t.resolves(checkBin({
+  await assert.doesNotReject(checkBin({
     bin: 'not-existing',
     global: true,
     top: true,
@@ -90,43 +92,43 @@ t.test('not windows', async t => {
     '../lib/is-windows.js': false,
   })
 
-  const dir = t.testdir({
+  const dir = testdir(t, {
     bin: {
-      foo: t.fixture('symlink', '../lib/node_modules/foo/foo.js'),
+      foo: symlink('../lib/node_modules/foo/foo.js'),
       notalink: 'hello',
       dir: {},
     },
   })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'foo',
     global: true,
     top: true,
     path: `${dir}/lib/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'notalink',
     global: true,
     top: true,
     path: `${dir}/lib/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'dir',
     global: true,
     top: true,
     path: `${dir}/lib/node_modules/bar`,
   }), { code: 'EEXIST' })
 
-  t.resolves(checkBin({
+  await assert.doesNotReject(checkBin({
     bin: 'foo',
     global: true,
     top: true,
     path: `${dir}/lib/node_modules/foo`,
   }))
 
-  t.resolves(checkBin({
+  await assert.doesNotReject(checkBin({
     bin: 'not-existing',
     global: true,
     top: true,
@@ -134,7 +136,7 @@ t.test('not windows', async t => {
   }))
 
   // prefix collision: "fo" should NOT be treated as owner of "foo"'s symlink
-  t.rejects(checkBin({
+  await assert.rejects(checkBin({
     bin: 'foo',
     global: true,
     top: true,
