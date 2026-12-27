@@ -4,6 +4,25 @@ const fs = require('fs')
 const fsp = require('fs/promises')
 const requireInject = require('require-inject')
 
+t.test('restore execute permission when the bin link survived reinstall', {
+  skip: process.platform === 'win32',
+}, async t => {
+  const binLinks = require('../')
+  const dir = t.testdir({
+    node_modules: {
+      pkg: { 'hello.js': '#!/usr/bin/env node\n' },
+      '.bin': { hello: t.fixture('symlink', '../pkg/hello.js') },
+    },
+  })
+  const path = `${dir}/node_modules/pkg`
+  const link = `${dir}/node_modules/.bin/hello`
+  const before = await fsp.lstat(link)
+  await fsp.chmod(`${path}/hello.js`, 0o644)
+  await binLinks({ path, pkg: { bin: { hello: 'hello.js' } } })
+  t.equal((await fsp.lstat(link)).ino, before.ino, 'keeps the existing link')
+  t.ok((await fsp.stat(link)).mode & 0o100, 'target is executable by its owner')
+})
+
 t.test('make links gently', async t => {
   const dir = t.testdir({
     pkg: {
@@ -30,7 +49,8 @@ t.test('make links gently', async t => {
   t.equal(fs.readlinkSync(`${dir}/bin/hello`), '../pkg/hello.js')
   linkGently.resetSeen()
 
-  // call it again to test the 'SKIP' code path and ensure it returns false
+  // An already executable bin needs no further work.
+  await fsp.chmod(`${dir}/pkg/hello.js`, 0o755)
   linkResult = await linkGently({
     path: `${dir}/pkg`,
     to: `${dir}/bin/hello`,
